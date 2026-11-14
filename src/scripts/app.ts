@@ -122,9 +122,9 @@ $('#install-dismiss')?.addEventListener('click', () => {
 
 // ---------- Service Worker ----------
 if ('serviceWorker' in navigator && location.hostname !== 'localhost') {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('/sw.js').catch(() => {});
-  });
+  const registerSW = () => navigator.serviceWorker.register('/sw.js').catch(() => {});
+  if (document.readyState === 'complete') registerSW();
+  else window.addEventListener('load', registerSW);
 }
 
 // ---------- Aviso sin conexión ----------

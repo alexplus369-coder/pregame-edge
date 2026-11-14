@@ -10,7 +10,7 @@ const STATIC = 'pe-static-' + VERSION;
 const PAGES = 'pe-paginas';
 const SAVED = 'pe-articulos';
 const OFFLINE = '/offline/';
-const PRECACHE = ['/', OFFLINE, '/favoritos/', '/manifest.webmanifest', '/icons/icon-192.png', '/favicon.svg'];
+const PRECACHE = ['/', OFFLINE, '/favoritos/', '/manifest.json', '/icons/icon-192.png', '/favicon.svg'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(STATIC).then((c) => c.addAll(PRECACHE)).then(() => self.skipWaiting()));
