@@ -1,0 +1,34 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PostCard from '../../components/PostCard.astro';
+import AdSlot from '../../components/AdSlot.astro';
+import { getPosts, slugify, type Post } from '../../lib/posts';
+import { SITE } from '../../config';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  const cats = new Set([...SITE.categories, ...posts.map((p) => p.data.category)]);
+  return [...cats].map((c) => ({
+    params: { cat: slugify(c) },
+    props: { name: c, posts: posts.filter((p) => p.data.category === c) },
+  }));
+}
+const { name, posts } = Astro.props as { name: string; posts: Post[] };
+---
+
+<BaseLayout title={`${name}: artículos y análisis`} description={`Todos los artículos de ${name} en ${SITE.name}: datos, tendencias y análisis previos al partido.`}>
+  <section class="mx-auto max-w-6xl px-4 pt-8">
+    <p class="text-accent text-xs font-extrabold uppercase tracking-[0.2em]">Sección</p>
+    <h1 class="font-display text-5xl font-extrabold uppercase">{name}</h1>
+    {
+      posts.length ? (
+        <div class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {posts.map((p) => <PostCard post={p} />)}
+        </div>
+      ) : (
+        <p class="text-muted mt-8">Pronto habrá artículos en esta sección.</p>
+      )
+    }
+    <AdSlot slot="feed" />
+  </section>
+</BaseLayout>

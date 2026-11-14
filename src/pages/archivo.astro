@@ -1,0 +1,23 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getPosts, postUrl, formatDate, categoryUrl } from '../lib/posts';
+const posts = await getPosts();
+---
+
+<BaseLayout title="Todos los artículos" description="Archivo completo de artículos, análisis y pronósticos.">
+  <section class="mx-auto max-w-3xl px-4 pt-8">
+    <h1 class="font-display text-5xl font-extrabold uppercase">Archivo</h1>
+    <ol class="mt-6 divide-y divide-[var(--border)]">
+      {
+        posts.map((p) => (
+          <li class="py-4">
+            <div class="text-muted text-xs">
+              <a class="text-accent font-bold uppercase" href={categoryUrl(p.data.category)}>{p.data.category}</a> · {formatDate(p.data.pubDate)}
+            </div>
+            <a href={postUrl(p)} class="font-display mt-1 block text-2xl font-extrabold leading-tight hover:underline">{p.data.title}</a>
+          </li>
+        ))
+      }
+    </ol>
+  </section>
+</BaseLayout>

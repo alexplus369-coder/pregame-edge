@@ -1,0 +1,22 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../config';
+---
+
+<BaseLayout title="Acerca de" description={`Qué es ${SITE.name} y cómo trabajamos.`}>
+  <article class="prose prose-lg dark:prose-invert mx-auto max-w-3xl px-4 pt-8">
+    <h1 class="font-display">Acerca de {SITE.name}</h1>
+    <p>
+      {SITE.name} publica análisis previos a los partidos de fútbol y basketball: datos, tendencias, rachas y contexto para
+      entender cada jornada antes de que empiece.
+    </p>
+    <h2>Cómo se financia</h2>
+    <p>
+      El contenido es gratuito. Se mantiene con publicidad (incluido un anuncio breve opcional para leer algunos artículos
+      completos) y con recursos descargables que vendemos en Gumroad.
+    </p>
+    <h2>Juego responsable</h2>
+    <p>{SITE.disclaimer}</p>
+    {SITE.contactEmail && <p>Contacto: <a href={`mailto:${SITE.contactEmail}`}>{SITE.contactEmail}</a></p>}
+  </article>
+</BaseLayout>

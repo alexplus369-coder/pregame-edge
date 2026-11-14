@@ -1,0 +1,68 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PostCard from '../components/PostCard.astro';
+import AdSlot from '../components/AdSlot.astro';
+import { getPosts, categoryUrl } from '../lib/posts';
+import { SITE } from '../config';
+
+const posts = await getPosts();
+const hero = posts.find((p) => p.data.featured) ?? posts[0];
+const rest = posts.filter((p) => p !== hero);
+const first = rest.slice(0, 6);
+const more = rest.slice(6, 18);
+const counts = SITE.categories
+  .map((c) => ({ c, n: posts.filter((p) => p.data.category === c).length }))
+  .filter((x) => x.n > 0);
+---
+
+<BaseLayout>
+  <section class="mx-auto max-w-6xl px-4 pt-6">
+    <h1 class="sr-only">{SITE.name}: {SITE.tagline}</h1>
+    {hero ? <PostCard post={hero} size="lg" /> : <p class="text-muted py-20 text-center">Aún no hay artículos publicados.</p>}
+  </section>
+
+  {
+    first.length > 0 && (
+      <section class="mx-auto mt-10 max-w-6xl px-4" aria-labelledby="ultimos">
+        <div class="mb-5 flex items-end justify-between">
+          <h2 id="ultimos" class="font-display text-3xl font-extrabold uppercase">
+            Lo último <span class="text-accent">/</span>
+          </h2>
+          <a href="/archivo/" class="text-accent text-sm font-bold hover:underline">Ver todo →</a>
+        </div>
+        <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {first.map((p) => <PostCard post={p} />)}
+        </div>
+      </section>
+    )
+  }
+
+  <div class="mx-auto max-w-6xl px-4"><AdSlot slot="feed" /></div>
+
+  {
+    counts.length > 0 && (
+      <section class="mx-auto mt-10 max-w-6xl px-4">
+        <h2 class="font-display mb-4 text-3xl font-extrabold uppercase">Explora por sección</h2>
+        <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+          {counts.map(({ c, n }) => (
+            <a href={categoryUrl(c)} class="card scoreline rounded-2xl p-4 transition hover:-translate-y-0.5">
+              <span class="font-display block text-2xl font-extrabold">{c}</span>
+              <span class="text-muted text-xs">{n} {n === 1 ? 'artículo' : 'artículos'}</span>
+            </a>
+          ))}
+        </div>
+      </section>
+    )
+  }
+
+  {
+    more.length > 0 && (
+      <section class="mx-auto mt-12 max-w-6xl px-4">
+        <h2 class="font-display mb-5 text-3xl font-extrabold uppercase">Más análisis</h2>
+        <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {more.map((p) => <PostCard post={p} />)}
+        </div>
+      </section>
+    )
+  }
+</BaseLayout>

@@ -1,0 +1,35 @@
+---
+import { type Post, postUrl, formatDate, categoryUrl } from '../lib/posts';
+interface Props {
+  post: Post;
+  size?: 'lg' | 'md';
+}
+const { post, size = 'md' } = Astro.props;
+const { title, description, category, pubDate, cover, coverAlt } = post.data;
+const href = postUrl(post);
+---
+
+<article class:list={['card group relative flex flex-col overflow-hidden rounded-2xl transition hover:-translate-y-0.5 hover:shadow-xl', size === 'lg' && 'md:flex-row']}>
+  <a href={href} class:list={['relative block shrink-0 overflow-hidden', size === 'lg' ? 'aspect-[1200/630] md:w-3/5' : 'aspect-[1200/630]']} tabindex="-1" aria-hidden="true">
+    {
+      cover ? (
+        <img src={cover} alt={coverAlt ?? ''} loading={size === 'lg' ? 'eager' : 'lazy'} decoding="async" width="1200" height="630" class="h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]" />
+      ) : (
+        <div class="absolute inset-0 flex items-end p-5 transition duration-500 group-hover:scale-[1.03]" style="background: linear-gradient(108deg, #0a0d12 0%, #121a24 70%, #ff5a1f 70%, #ff5a1f 73%, #0a0d12 73%, #0a0d12 74.5%, #c8ff2e 74.5%)">
+          <span class:list={['font-display font-extrabold uppercase leading-none text-white/90', size === 'lg' ? 'text-6xl md:text-8xl' : 'text-5xl']}>{category}</span>
+        </div>
+      )
+    }
+  </a>
+  <div class:list={['flex flex-1 flex-col p-5', size === 'lg' && 'md:justify-center md:p-8']}>
+    <div class="flex items-center gap-2 text-xs">
+      <a href={categoryUrl(category)} class="text-accent relative z-10 font-bold uppercase tracking-wider">{category}</a>
+      <span class="text-muted">·</span>
+      <time class="text-muted" datetime={pubDate.toISOString()}>{formatDate(pubDate)}</time>
+    </div>
+    <h2 class:list={['font-display mt-2 font-extrabold leading-[1.05]', size === 'lg' ? 'text-3xl md:text-5xl' : 'text-2xl']}>
+      <a href={href} class="after:absolute after:inset-0">{title}</a>
+    </h2>
+    <p class:list={['text-muted mt-2', size === 'lg' ? 'text-base md:text-lg' : 'line-clamp-3 text-sm']}>{description}</p>
+  </div>
+</article>

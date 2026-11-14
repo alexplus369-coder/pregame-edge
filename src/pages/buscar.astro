@@ -1,0 +1,66 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="Buscar" description="Busca artículos por equipo, jugador, liga o tema." noindex>
+  <section class="mx-auto max-w-3xl px-4 pt-8">
+    <h1 class="font-display text-5xl font-extrabold uppercase">Buscar</h1>
+    <form id="search-form" class="mt-6" role="search" onsubmit="return false">
+      <label for="q" class="sr-only">Buscar</label>
+      <input
+        id="q"
+        name="q"
+        type="search"
+        autocomplete="off"
+        placeholder="Equipo, jugador, liga…"
+        class="card w-full rounded-2xl px-5 py-4 text-lg outline-none focus:ring-2 focus:ring-[var(--accent)]"
+      />
+    </form>
+    <p id="search-status" class="text-muted mt-3 text-sm"></p>
+    <ol id="results" class="mt-4 divide-y divide-[var(--border)]"></ol>
+  </section>
+
+  <script>
+    type Item = { u: string; t: string; d: string; c: string; g: string; x: string };
+    const input = document.getElementById('q') as HTMLInputElement;
+    const list = document.getElementById('results')!;
+    const status = document.getElementById('search-status')!;
+    const norm = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+    const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+    let data: (Item & { n: string })[] = [];
+
+    fetch('/search.json')
+      .then((r) => r.json())
+      .then((items: Item[]) => {
+        data = items.map((i) => ({ ...i, n: norm(`${i.t} ${i.d} ${i.c} ${i.g} ${i.x}`) }));
+        const q = new URLSearchParams(location.search).get('q');
+        if (q) input.value = q;
+        run();
+      })
+      .catch(() => (status.textContent = 'No se pudo cargar el buscador. Revisa tu conexión.'));
+
+    function run() {
+      const q = norm(input.value.trim());
+      const url = new URL(location.href);
+      if (q) url.searchParams.set('q', input.value.trim());
+      else url.searchParams.delete('q');
+      history.replaceState(null, '', url);
+      if (!q) {
+        list.innerHTML = '';
+        status.textContent = `${data.length} artículos disponibles.`;
+        return;
+      }
+      const words = q.split(/\s+/);
+      const hits = data.filter((i) => words.every((w) => i.n.includes(w))).slice(0, 50);
+      status.textContent = hits.length ? `${hits.length} resultado(s)` : 'Sin resultados. Prueba con otra palabra.';
+      list.innerHTML = hits
+        .map(
+          (i) =>
+            `<li class="py-4"><span class="text-accent text-xs font-bold uppercase">${esc(i.c)}</span><a href="${i.u}" class="font-display mt-1 block text-2xl font-extrabold leading-tight hover:underline">${esc(i.t)}</a><p class="text-muted mt-1 text-sm">${esc(i.d)}</p></li>`,
+        )
+        .join('');
+    }
+    input.addEventListener('input', run);
+    input.focus();
+  </script>
+</BaseLayout>

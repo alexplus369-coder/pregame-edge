@@ -1,0 +1,34 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="Guardados" description="Tus artículos guardados para leer sin conexión." noindex>
+  <section class="mx-auto max-w-6xl px-4 pt-8">
+    <h1 class="font-display text-5xl font-extrabold uppercase">Guardados</h1>
+    <p class="text-muted mt-2">Se guardan en este dispositivo y puedes leerlos sin conexión.</p>
+    <div id="fav-list" class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3"></div>
+    <p id="fav-empty" hidden class="card text-muted mt-8 rounded-2xl p-8 text-center">
+      Aún no guardas artículos. Toca <strong>Guardar</strong> dentro de cualquier artículo.
+    </p>
+  </section>
+  <script>
+    const esc = (s: string) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+    let list: any[] = [];
+    try {
+      list = JSON.parse(localStorage.getItem('pe_favoritos') || '[]');
+    } catch {}
+    const box = document.getElementById('fav-list')!;
+    if (!list.length) document.getElementById('fav-empty')!.hidden = false;
+    box.innerHTML = list
+      .map(
+        (p) => `<article class="card relative overflow-hidden rounded-2xl">
+          <img src="${esc(p.image)}" alt="" class="aspect-[1200/630] w-full object-cover" loading="lazy" />
+          <div class="p-5">
+            <span class="text-accent text-xs font-bold uppercase">${esc(p.category)}</span>
+            <h2 class="font-display mt-1 text-2xl font-extrabold leading-tight"><a href="${esc(p.url)}" class="after:absolute after:inset-0">${esc(p.title)}</a></h2>
+            <p class="text-muted mt-1 line-clamp-2 text-sm">${esc(p.description)}</p>
+          </div></article>`,
+      )
+      .join('');
+  </script>
+</BaseLayout>

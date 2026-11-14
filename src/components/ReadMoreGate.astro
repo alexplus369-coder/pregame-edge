@@ -1,0 +1,26 @@
+---
+import { ADS } from '../config';
+---
+
+<div class="gate" data-locked="true" data-ad-unit={ADS.rewardedAdUnitPath} data-unlock-minutes={ADS.unlockMinutes}>
+  <!-- El texto completo SIEMPRE está en el HTML (Google lo indexa); solo se recorta visualmente -->
+  <div class="gate-content contenido-completo">
+    <slot />
+  </div>
+  <div class="gate-overlay not-prose no-print relative z-10 -mt-6 flex flex-col items-center px-4 pb-4 text-center">
+    <p class="text-muted mb-4 max-w-md text-sm">{ADS.readMoreHelper}</p>
+    <button
+      type="button"
+      data-gate-trigger
+      class="bg-accent inline-flex items-center gap-2 rounded-2xl px-8 py-4 text-lg font-extrabold shadow-xl transition hover:brightness-110 active:scale-95 disabled:opacity-60"
+    >
+      <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true"><path d="M6.3 2.84A1.5 1.5 0 0 0 4 4.11v11.78a1.5 1.5 0 0 0 2.3 1.27l9.34-5.89a1.5 1.5 0 0 0 0-2.54L6.3 2.84Z"></path></svg>
+      <span data-gate-label>{ADS.readMoreText}</span>
+    </button>
+    <p class="text-muted mt-3 text-xs" data-gate-status></p>
+  </div>
+</div>
+
+<script>
+  import '../scripts/gate.ts';
+</script>

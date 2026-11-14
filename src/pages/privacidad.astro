@@ -1,0 +1,40 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../config';
+const updated = '14 de noviembre de 2026';
+---
+
+<BaseLayout title="Política de privacidad" description={`Política de privacidad y cookies de ${SITE.name}.`}>
+  <article class="prose prose-lg dark:prose-invert mx-auto max-w-3xl px-4 pt-8">
+    <h1 class="font-display">Política de privacidad</h1>
+    <p><em>Última actualización: {updated}</em></p>
+    <p>
+      En {SITE.name} ({SITE.url}) respetamos tu privacidad. Esta política explica qué datos se usan cuando visitas el sitio o
+      la app.
+    </p>
+    <h2>Datos que guardamos en tu dispositivo</h2>
+    <p>
+      Tus artículos guardados, el tema (claro/oscuro) y el desbloqueo temporal de artículos se guardan solo en tu navegador
+      (almacenamiento local). No los recibimos ni los compartimos.
+    </p>
+    <h2>Publicidad y cookies de terceros</h2>
+    <p>
+      Usamos Google AdSense / Google Ad Manager para mostrar anuncios. Google y sus socios pueden usar cookies para mostrar
+      anuncios según tus visitas a este y otros sitios. Puedes desactivar la publicidad personalizada en
+      <a href="https://adssettings.google.com" target="_blank" rel="noopener noreferrer">Configuración de anuncios de Google</a>.
+      Más información en
+      <a href="https://policies.google.com/technologies/ads" target="_blank" rel="noopener noreferrer">cómo usa Google la información de los sitios que usan sus servicios</a>.
+    </p>
+    <h2>Enlaces externos</h2>
+    <p>
+      Algunos artículos enlazan a productos en Gumroad u otros sitios. Al salir de {SITE.name}, aplica la política de
+      privacidad de ese sitio.
+    </p>
+    <h2>Menores de edad</h2>
+    <p>Este sitio está dirigido a mayores de 18 años y no recopila datos de menores de forma intencionada.</p>
+    <h2>Contacto</h2>
+    <p>
+      Si tienes dudas sobre esta política{SITE.contactEmail ? (<>, escríbenos a <a href={`mailto:${SITE.contactEmail}`}>{SITE.contactEmail}</a></>) : ', contáctanos por nuestras redes sociales'}.
+    </p>
+  </article>
+</BaseLayout>

@@ -1,0 +1,23 @@
+---
+import GumroadCTA from './GumroadCTA.astro';
+import AdSlot from './AdSlot.astro';
+import type { Segment } from '../lib/markdown';
+interface Props {
+  segments: Segment[];
+  gum: { url: string; title: string; subtitle?: string; ctaText?: string; price?: string } | null;
+  inArticleAds?: boolean;
+}
+const { segments, gum, inArticleAds = true } = Astro.props;
+---
+
+{
+  segments.map((s) =>
+    s.type === 'html' ? (
+      <Fragment set:html={s.html} />
+    ) : s.type === 'ad' ? (
+      inArticleAds && <AdSlot slot="inArticle" format="fluid" layout="in-article" />
+    ) : (
+      gum && <GumroadCTA {...gum} />
+    ),
+  )
+}

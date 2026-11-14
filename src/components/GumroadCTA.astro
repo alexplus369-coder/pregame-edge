@@ -1,0 +1,35 @@
+---
+import { GUMROAD } from '../config';
+interface Props {
+  url: string;
+  title: string;
+  subtitle?: string;
+  ctaText?: string;
+  price?: string;
+  variant?: 'inline' | 'end';
+}
+const { url, title, subtitle, ctaText = 'Ver en Gumroad', price, variant = 'inline' } = Astro.props;
+---
+
+<aside class:list={['not-prose no-print my-10 overflow-hidden rounded-2xl border-2', GUMROAD.hideInApp && 'hide-in-app']} style="border-color: var(--accent)">
+  <div class="scoreline flex flex-col gap-4 p-6 sm:flex-row sm:items-center sm:justify-between">
+    <div class="min-w-0">
+      <p class="text-accent text-xs font-extrabold uppercase tracking-[0.2em]">
+        {variant === 'end' ? '¿Te sirvió este análisis?' : 'Recurso recomendado'}
+      </p>
+      <p class="font-display mt-1 text-2xl font-extrabold leading-tight">{title}</p>
+      {subtitle && <p class="text-muted mt-1 text-sm">{subtitle}</p>}
+    </div>
+    <a
+      href={url}
+      target="_blank"
+      rel="noopener noreferrer sponsored"
+      data-gumroad
+      class="bg-accent inline-flex shrink-0 items-center justify-center gap-2 rounded-xl px-5 py-3.5 font-extrabold shadow-lg transition hover:brightness-110 active:scale-95"
+    >
+      <span>{ctaText}</span>
+      {price && <span class="rounded-md bg-black/15 px-2 py-0.5 text-xs font-black">{price}</span>}
+      <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"></path></svg>
+    </a>
+  </div>
+</aside>

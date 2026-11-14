@@ -1,0 +1,155 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import GumroadCTA from '../../components/GumroadCTA.astro';
+import AdSlot from '../../components/AdSlot.astro';
+import ReadMoreGate from '../../components/ReadMoreGate.astro';
+import PostCard from '../../components/PostCard.astro';
+import Segments from '../../components/Segments.astro';
+import { getPosts, postUrl, categoryUrl, formatDate, gumroadFor, type Post } from '../../lib/posts';
+import { renderArticle } from '../../lib/markdown';
+import { SITE } from '../../config';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return posts.map((post) => ({ params: { slug: post.id }, props: { post, all: posts } }));
+}
+
+const { post, all } = Astro.props as { post: Post; all: Post[] };
+const d = post.data;
+const art = await renderArticle(post.body ?? '');
+const gum = gumroadFor(post);
+const url = new URL(postUrl(post), SITE.url).toString();
+const ogImage = `/og/${post.id}.png`;
+const author = d.author || SITE.author;
+
+const related = all
+  .filter((p) => p.id !== post.id)
+  .map((p) => ({ p, score: (p.data.category === d.category ? 2 : 0) + p.data.tags.filter((t) => d.tags.includes(t)).length }))
+  .sort((a, b) => b.score - a.score || b.p.data.pubDate.valueOf() - a.p.data.pubDate.valueOf())
+  .slice(0, 3)
+  .map((x) => x.p);
+
+const jsonLd: Record<string, unknown>[] = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'NewsArticle',
+    headline: d.title,
+    description: d.description,
+    image: [new URL(d.cover || ogImage, SITE.url).toString()],
+    datePublished: d.pubDate.toISOString(),
+    dateModified: (d.updatedDate ?? d.pubDate).toISOString(),
+    articleSection: d.category,
+    keywords: d.tags.join(', ') || undefined,
+    wordCount: art.words,
+    inLanguage: 'es',
+    author: { '@type': 'Person', name: author },
+    publisher: { '@type': 'Organization', name: SITE.name, logo: { '@type': 'ImageObject', url: `${SITE.url}/icons/icon-512.png` } },
+    mainEntityOfPage: { '@type': 'WebPage', '@id': url },
+    // Contenido tras "Ver más": se declara para que Google no lo considere encubrimiento
+    ...(art.hidden && {
+      isAccessibleForFree: false,
+      hasPart: { '@type': 'WebPageElement', isAccessibleForFree: false, cssSelector: '.contenido-completo' },
+    }),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Inicio', item: SITE.url },
+      { '@type': 'ListItem', position: 2, name: d.category, item: new URL(categoryUrl(d.category), SITE.url).toString() },
+      { '@type': 'ListItem', position: 3, name: d.title, item: url },
+    ],
+  },
+];
+---
+
+<BaseLayout
+  title={d.title}
+  description={d.description}
+  image={ogImage}
+  type="article"
+  jsonLd={jsonLd}
+  publishedTime={d.pubDate.toISOString()}
+  modifiedTime={d.updatedDate?.toISOString()}
+  section={d.category}
+>
+  <article class="mx-auto max-w-3xl px-4 pt-8">
+    <nav class="text-muted mb-4 text-sm" aria-label="Ruta">
+      <a href="/" class="hover:underline">Inicio</a>
+      <span class="mx-1">/</span>
+      <a href={categoryUrl(d.category)} class="text-accent font-semibold hover:underline">{d.category}</a>
+    </nav>
+
+    <header>
+      <h1 class="font-display text-4xl font-extrabold leading-[1.02] sm:text-6xl">{d.title}</h1>
+      <p class="text-muted mt-4 text-lg leading-relaxed sm:text-xl">{d.description}</p>
+      <div class="border-theme mt-6 flex flex-wrap items-center gap-x-4 gap-y-3 border-y py-3 text-sm">
+        <span class="font-semibold">{author}</span>
+        <time class="text-muted" datetime={d.pubDate.toISOString()}>{formatDate(d.pubDate)}</time>
+        {d.updatedDate && <span class="text-muted">Actualizado {formatDate(d.updatedDate)}</span>}
+        <span class="text-muted">{art.readingMinutes} min de lectura</span>
+        <div class="no-print ml-auto flex gap-2">
+          <button
+            data-fav
+            data-id={post.id}
+            data-url={postUrl(post)}
+            data-title={d.title}
+            data-description={d.description}
+            data-category={d.category}
+            data-date={d.pubDate.toISOString()}
+            data-image={d.cover || ogImage}
+            aria-pressed="false"
+            class="card inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 font-semibold"
+          >
+            <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"></path></svg>
+            <span data-fav-label>Guardar</span>
+          </button>
+          <button data-share data-title={d.title} data-url={url} class="card inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 font-semibold">
+            <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"></path></svg>
+            Compartir
+          </button>
+        </div>
+      </div>
+    </header>
+
+    {
+      d.cover && (
+        <figure class="mt-6">
+          <img src={d.cover} alt={d.coverAlt ?? d.title} class="w-full rounded-2xl" width="1200" height="630" fetchpriority="high" />
+        </figure>
+      )
+    }
+
+    <div class="article-body prose prose-lg dark:prose-invert prose-headings:font-extrabold prose-a:text-[var(--accent)] prose-img:rounded-xl mt-8 max-w-none">
+      <Segments segments={art.visible} gum={gum} />
+      {
+        art.hidden && (
+          <ReadMoreGate>
+            <Segments segments={art.hidden} gum={gum} />
+          </ReadMoreGate>
+        )
+      }
+    </div>
+
+    {d.tags.length > 0 && (
+      <ul class="mt-8 flex flex-wrap gap-2 text-sm">
+        {d.tags.map((t) => <li class="card text-muted rounded-full px-3 py-1">#{t}</li>)}
+      </ul>
+    )}
+
+    <AdSlot slot="endOfArticle" />
+
+    {gum && <GumroadCTA {...gum} variant="end" />}
+  </article>
+
+  {
+    related.length > 0 && (
+      <section class="no-print mx-auto mt-16 max-w-6xl px-4">
+        <h2 class="font-display mb-6 text-3xl font-extrabold uppercase">Sigue leyendo</h2>
+        <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {related.map((p) => <PostCard post={p} />)}
+        </div>
+      </section>
+    )
+  }
+</BaseLayout>

@@ -1,0 +1,29 @@
+---
+import { ADS } from '../config';
+interface Props {
+  slot: keyof typeof ADS.slots;
+  format?: 'auto' | 'fluid';
+  layout?: string;
+}
+const { slot, format = 'auto', layout } = Astro.props;
+const slotId = ADS.slots[slot];
+const show = Boolean(ADS.adsenseClient && slotId);
+---
+
+{
+  show && (
+    <aside class="ad-slot not-prose no-print my-8" aria-label="Publicidad">
+      <p class="text-muted mb-1 text-center text-[10px] uppercase tracking-widest">Publicidad</p>
+      <ins
+        class="adsbygoogle"
+        style="display:block"
+        data-ad-client={ADS.adsenseClient}
+        data-ad-slot={slotId}
+        data-ad-format={format}
+        data-ad-layout={layout}
+        data-full-width-responsive="true"
+      />
+      <script is:inline>(window.adsbygoogle = window.adsbygoogle || []).push({});</script>
+    </aside>
+  )
+}
