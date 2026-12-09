@@ -1,0 +1,21 @@
+---
+import { type Ficha, formatFichaDate } from '../lib/partidos';
+interface Props {
+  ficha: Ficha;
+}
+const { ficha: f } = Astro.props;
+---
+
+<a href={f.url} class="card group flex flex-col gap-3 rounded-2xl p-5 transition hover:-translate-y-0.5 hover:shadow-xl">
+  <div class="flex items-center justify-between text-xs">
+    <span class="text-accent font-bold uppercase tracking-wider">Ficha del modelo</span>
+    <span class="text-muted">
+      {formatFichaDate(f.date)}{f.minute !== null && <> · min {f.minute}</>}
+    </span>
+  </div>
+  <div class="font-display text-2xl font-extrabold leading-tight">
+    {f.home}
+    {f.away && (<><span class="text-muted mx-1 text-lg font-bold">vs</span>{f.away}</>)}
+  </div>
+  <span class="text-accent text-sm font-bold group-hover:underline">Ver ficha →</span>
+</a>

@@ -1,0 +1,32 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import FichaCard from '../../components/FichaCard.astro';
+import AdSlot from '../../components/AdSlot.astro';
+import { getFichas, formatFichaDate } from '../../lib/partidos';
+
+const fichas = getFichas();
+const byDate = new Map<string, typeof fichas>();
+for (const f of fichas) {
+  const k = f.date || 'Sin fecha';
+  byDate.set(k, [...(byDate.get(k) ?? []), f]);
+}
+---
+
+<BaseLayout title="Partidos: fichas del modelo" description="Fichas de partidos con probabilidades y datos del modelo, actualizadas jornada a jornada.">
+  <section class="mx-auto max-w-6xl px-4 pt-8">
+    <p class="text-accent text-xs font-extrabold uppercase tracking-[0.2em]">Modelo</p>
+    <h1 class="font-display text-5xl font-extrabold uppercase">Partidos</h1>
+    {fichas.length === 0 && <p class="text-muted mt-8">Aún no hay fichas publicadas.</p>}
+    {
+      [...byDate.entries()].map(([date, list]) => (
+        <section class="mt-8">
+          <h2 class="font-display text-muted mb-4 text-2xl font-extrabold uppercase">{date === 'Sin fecha' ? date : formatFichaDate(date)}</h2>
+          <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {list.map((f) => <FichaCard ficha={f} />)}
+          </div>
+        </section>
+      ))
+    }
+    <AdSlot slot="feed" />
+  </section>
+</BaseLayout>

@@ -31,6 +31,9 @@ const path = Astro.url.pathname;
       <li>
         <a href="/" class:list={['inline-block rounded-full border px-3 py-1 font-semibold', path === '/' ? 'bg-accent border-transparent' : 'border-theme text-muted hover:text-current']}>Todo</a>
       </li>
+      <li>
+        <a href="/partidos/" class:list={['inline-block rounded-full border px-3 py-1 font-semibold', path.startsWith('/partidos') ? 'bg-accent border-transparent' : 'border-theme text-muted hover:text-current']}>⚽ Partidos</a>
+      </li>
       {
         SITE.categories.map((c) => {
           const href = categoryUrl(c);

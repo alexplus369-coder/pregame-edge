@@ -4,6 +4,10 @@ import PostCard from '../components/PostCard.astro';
 import AdSlot from '../components/AdSlot.astro';
 import { getPosts, categoryUrl } from '../lib/posts';
 import { SITE } from '../config';
+import FichaCard from '../components/FichaCard.astro';
+import { getFichas } from '../lib/partidos';
+
+const fichas = getFichas().slice(0, 6);
 
 const posts = await getPosts();
 const hero = posts.find((p) => p.data.featured) ?? posts[0];
@@ -20,6 +24,22 @@ const counts = SITE.categories
     <h1 class="sr-only">{SITE.name}: {SITE.tagline}</h1>
     {hero ? <PostCard post={hero} size="lg" /> : <p class="text-muted py-20 text-center">Aún no hay artículos publicados.</p>}
   </section>
+
+  {
+    fichas.length > 0 && (
+      <section class="mx-auto mt-10 max-w-6xl px-4" aria-labelledby="partidos">
+        <div class="mb-5 flex items-end justify-between">
+          <h2 id="partidos" class="font-display text-3xl font-extrabold uppercase">
+            Partidos <span class="text-accent">/</span>
+          </h2>
+          <a href="/partidos/" class="text-accent text-sm font-bold hover:underline">Ver todos →</a>
+        </div>
+        <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {fichas.map((f) => <FichaCard ficha={f} />)}
+        </div>
+      </section>
+    )
+  }
 
   {
     first.length > 0 && (
