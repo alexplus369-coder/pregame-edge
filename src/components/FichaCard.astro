@@ -10,7 +10,7 @@ const { ficha: f } = Astro.props;
   <div class="flex items-center justify-between text-xs">
     <span class="text-accent font-bold uppercase tracking-wider">Ficha del modelo</span>
     <span class="text-muted">
-      {formatFichaDate(f.date)}{f.minute !== null && <> · min {f.minute}</>}
+      {formatFichaDate(f.date)}{f.minute !== null && <> · min {f.minute}</>}{f.prematch && <> · Prepartido</>}
     </span>
   </div>
   <div class="font-display text-2xl font-extrabold leading-tight">

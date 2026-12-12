@@ -11,6 +11,7 @@ export type Ficha = {
   away: string;
   date: string; // YYYY-MM-DD
   minute: number | null;
+  prematch: boolean;
   mtime: number;
 };
 
@@ -47,6 +48,7 @@ export function getFichas(): Ficha[] {
         away: away ?? '',
         date,
         minute: minute ? Number(minute) : null,
+        prematch: /prepartido/i.test(f),
         mtime: fs.statSync(full).mtimeMs,
       };
     })
